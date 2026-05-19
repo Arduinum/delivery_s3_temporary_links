@@ -1,0 +1,55 @@
+from typer import Option, Typer
+from asyncio import run
+
+from delivery_s3_temporary_links.utils.read_yml import read_config
+from delivery_s3_temporary_links.utils.hash import get_sha256_stream
+from delivery_s3_temporary_links.services.bucket_run_crud import (
+    run_crud_new_buckets,
+    run_crud_new_objects_keys,
+    run_crud_new_file
+)
+from delivery_s3_temporary_links.core.logger import logger
+
+app_command = Typer()
+logger.name = __name__
+
+
+@app_command.command()
+def create_buckets(path_seed: str = Option(...)) -> None:
+    """Команда создания бакетов"""
+
+    buckets_data = read_config(path_seed=path_seed)
+
+    if buckets_data:
+        run(run_crud_new_buckets(data=buckets_data))
+    else:
+        logger.error('Отсутствуют данные бакетов!')
+
+
+@app_command.command()
+def create_objectskeys(path_seed: str = Option(...)) -> None:
+    """Команда создания объектов ключей"""
+
+    buckets_data = read_config(path_seed=path_seed)
+
+    if buckets_data:
+        run(run_crud_new_objects_keys(data=buckets_data))
+    else:
+        logger.error('Отсутствуют данные бакетов!')
+
+
+@app_command.command()
+def create_file(path_file: str = Option(...), email: str = Option(...), bucket_name: str = Option(...),
+    obj_name: str = Option(...)) -> None:
+    """Команда создания файла"""
+
+    file_hash = get_sha256_stream(path_file=path_file)
+
+    if file_hash:
+        run(run_crud_new_file(
+            email=email,
+            bucket_name=bucket_name,
+            object_name=obj_name,
+            path_file=path_file,
+            file_hash=file_hash
+        ))
