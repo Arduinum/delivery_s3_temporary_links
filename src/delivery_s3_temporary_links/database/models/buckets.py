@@ -1,0 +1,123 @@
+import uuid
+
+from sqlalchemy import UUID, Boolean, Enum, ForeignKey, String, Text, UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from delivery_s3_temporary_links.database.models.base import Base
+from delivery_s3_temporary_links.database.models.mixins import IDMixin, TimestampMixin
+from delivery_s3_temporary_links.enum.files import AccessType
+
+
+class Bucket(IDMixin, TimestampMixin, Base):
+    """Модель бакета"""
+
+    __tablename__ = 'bucket'
+
+    name: Mapped[str] = mapped_column(
+        String(255),
+        unique=True,
+        nullable=False
+    )
+
+    is_active: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=True
+    )
+
+    object_keys: Mapped[list['ObjectKey']] = relationship(
+        back_populates='bucket',
+        cascade='all, delete-orphan'
+    )
+
+
+class ObjectKey(IDMixin, TimestampMixin, Base):
+    """Модель ключа объекта"""
+
+    __tablename__ = 'object_key'
+
+    name: Mapped[str] = mapped_column(
+        String(255),
+        nullable=False
+    )
+
+    bucket_id: Mapped[int] = mapped_column(
+        ForeignKey('bucket.id'),
+        nullable=False
+    )
+
+    is_active: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=True
+    )
+
+    access_type: Mapped[AccessType] = mapped_column(
+        Enum(AccessType),
+        nullable=False
+    )
+
+    bucket: Mapped['Bucket'] = relationship(
+        back_populates="object_keys"
+    )
+
+    files: Mapped[list['FileS3']] = relationship(
+        back_populates='object_key',
+        cascade='all, delete-orphan'
+    )
+
+    __table_args__ = (
+        UniqueConstraint(
+            'bucket_id',
+            'name',
+            name='uq_objectkey_bucket_name'
+        ),
+    )
+
+
+class FileS3(IDMixin, TimestampMixin, Base):
+    """Модель хранения файла в s3"""
+
+    __tablename__ = 'file'
+
+    owner_id: Mapped[uuid.UUID] = mapped_column(
+        UUID,
+        ForeignKey('user.id'),
+        nullable=False
+    )
+
+    object_key_id: Mapped[int] = mapped_column(
+        ForeignKey('object_key.id'),
+        nullable=False
+    )
+
+    object_key: Mapped['ObjectKey'] = relationship(
+        back_populates="files"
+    )
+
+    name: Mapped[str] = mapped_column(
+        String(length=255),
+        nullable=False,
+        unique=False
+    )
+
+
+    is_active: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=True
+    )
+
+    file_hash: Mapped[str] = mapped_column(
+        Text,
+        nullable=False,
+        unique=True
+    )
+
+    __table_args__ = (
+        UniqueConstraint(
+            'object_key_id',
+            'name',
+            name='uq_file_objectkey_name'
+        ),
+    )
