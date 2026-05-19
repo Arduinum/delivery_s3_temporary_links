@@ -9,6 +9,6 @@ COPY . /app
 
 RUN pip install --no-cache-dir uv
 
-RUN uv sync --no-dev
+RUN uv sync --no-dev --frozen
 
 CMD ["sh", "-c", "uv run alembic upgrade head && uv run delivery-s3-temporary-links"]
