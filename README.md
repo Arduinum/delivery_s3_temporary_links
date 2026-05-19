@@ -1,5 +1,5 @@
-# delivery_s3_temporary_links
-Delivery-temporary-links - сервис, выдающий временные ссылки для хранилища s3
+# Доставка s3 временных ссылок (Delivery s3 temporary links)
+Сервис, выдающий временные ссылки для хранилища s3
 
 ## Стек
 
