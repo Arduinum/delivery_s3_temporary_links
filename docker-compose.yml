@@ -52,7 +52,8 @@ services:
     container_name: links_s3_app
     restart: unless-stopped
     build:
-      context: ./docker/links_s3_app
+      context: .
+      dockerfile: docker/links_s3_app/Dockerfile
     env_file:
       - .env
     ports:
