@@ -12,8 +12,7 @@ services:
     networks:
       - links_s3
     volumes:
-      - file_db:/var/lib/postgresql/data
-      - ./shared:/app/shared
+      - file_db:/var/lib/postgresql
 
   redis:
     image: redis:latest
@@ -63,6 +62,8 @@ services:
     depends_on:
       - file_db
       - redis
+    volumes:
+      - ./shared:/app/shared
 
   nginx:
     image: nginx:latest
