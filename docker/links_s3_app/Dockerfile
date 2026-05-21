@@ -11,6 +11,6 @@ RUN pip install --no-cache-dir uv
 
 RUN uv sync --no-dev --frozen
 
-ENV UV_NATIVE_TLS=true
+ENV UV_SYSTEM_CERTS=1
 
 CMD ["sh", "-c", "uv run alembic upgrade head && uv run delivery-s3-temporary-links"]
