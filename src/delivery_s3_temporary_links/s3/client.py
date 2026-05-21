@@ -17,8 +17,7 @@ class ClientS3:
             'service_name': 's3',
             'endpoint_url': str(settings.settings_s3.s3_endpoint),
             'aws_access_key_id': settings.settings_s3.access_key.get_secret_value(),
-            'aws_secret_access_key': settings.settings_s3.secret_key.get_secret_value(),
-            'verify': settings.settings_s3.sert_path_s3,
+            'aws_secret_access_key': settings.settings_s3.secret_key.get_secret_value()
         }
 
     async def get_s3_client(self) -> AsyncContextManager[AioBaseClient]:
