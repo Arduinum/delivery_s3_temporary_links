@@ -1,6 +1,4 @@
-from pathlib import Path
-
-from pydantic import Field, HttpUrl, SecretStr, field_validator
+from pydantic import Field, HttpUrl, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
 
@@ -23,17 +21,7 @@ class SettingsS3(ModelConfig):
     s3_endpoint: HttpUrl
     access_key: SecretStr
     secret_key: SecretStr
-    sert_path_s3: str
     expires_in: int
-
-    @field_validator('sert_path_s3')
-    @classmethod
-    def is_cert(cls, sert_path: str) -> str:
-        """Валидатор для файла сертификата"""
-
-        if not Path(sert_path).is_file():
-            raise ValueError(f'Файл {sert_path} не обнаружен!')
-        return sert_path
 
 
 class SettingsApp(ModelConfig):
