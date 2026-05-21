@@ -11,6 +11,6 @@ RUN pip install --no-cache-dir uv
 
 RUN uv sync --no-dev --frozen
 
-ENV UV_SYSTEM_CERTS=1
+ENV AWS_CA_BUNDLE=/etc/ssl/certs/GlobalSign_Root_CA_-_R6.pem
 
 CMD ["sh", "-c", "uv run alembic upgrade head && uv run delivery-s3-temporary-links"]
