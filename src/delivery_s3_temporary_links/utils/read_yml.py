@@ -13,9 +13,9 @@ def read_config(path_seed: str) -> dict[str, Any] | None:
     if not path_seed.endswith(('.yaml', '.yml')):
         logger.error(f'Файл {path_seed} должен быть формата: yaml, yml!')
         return None
-    
+
     try:
-        with open(file=path_seed, mode='r', encoding='utf-8') as file:
+        with open(file=path_seed, encoding='utf-8') as file:
             return yaml.safe_load(file)
     except FileNotFoundError:
         logger.error(f'Конфиг {path_seed} не был найден!')

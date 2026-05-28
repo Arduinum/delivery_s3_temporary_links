@@ -28,9 +28,9 @@ logger.addHandler(console_logger)
 file_handler = None
 
 def ensure_file_handler():
-    """Создаёт файловый обработчик логов с уровнем ERROR и добавляет 
+    """Создаёт файловый обработчик логов с уровнем ERROR и добавляет
     его к логгеру"""
-    
+
     global file_handler
     if file_handler is None:
         filename = f'{path_logs}/log-{file_date}.log'
@@ -47,11 +47,11 @@ def ensure_file_handler():
 
 
 class ErrorFilter(logging.Filter):
-    """Фильтр логгера, который при первом сообщении уровня ERROR и выше 
+    """Фильтр логгера, который при первом сообщении уровня ERROR и выше
     создаёт файловый обработчик."""
 
     def filter(self, record):
-        """При получении записи с уровнем ERROR создаёт файловый 
+        """При получении записи с уровнем ERROR создаёт файловый
         обработчик."""
 
         if record.levelno >= logging.ERROR:

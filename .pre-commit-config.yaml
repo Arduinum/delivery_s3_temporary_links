@@ -36,3 +36,4 @@ repos:
           - typer
           - PyYAML
           - alembic
+          - pytest

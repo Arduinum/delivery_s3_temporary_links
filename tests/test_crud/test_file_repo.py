@@ -4,7 +4,7 @@ import uuid
 import pytest
 from unittest.mock import patch, MagicMock
 from delivery_s3_temporary_links.database.cruds.bucket import (
-    new_bucket, 
+    new_bucket,
     get_bucket_by_name,
     new_objectkey,
     get_objectkey_id_by_names,
@@ -17,13 +17,13 @@ from delivery_s3_temporary_links.database.models import Bucket, ObjectKey, FileS
 @pytest.mark.asyncio
 async def test_new_bucket_success(mock_session):
     """Тест создание нового бакета (успешно)"""
-    
+
     mock_data = MagicMock()
     mock_data.model_dump.return_value = {'name': 'test-bucket'}
-    
+
     with patch('delivery_s3_temporary_links.database.cruds.bucket.get_session', return_value=mock_session):
         bucket = await new_bucket(mock_data)
-        
+
         mock_session.add.assert_called_once()
         mock_session.commit.assert_awaited_once()
         assert bucket.name == 'test-bucket'
@@ -32,7 +32,7 @@ async def test_new_bucket_success(mock_session):
 @pytest.mark.asyncio
 async def test_new_objectkey_success(mock_session):
     """Тест создание нового объекта (успешно)"""
-    
+
     mock_data = MagicMock()
     mock_data.model_dump.return_value = {'name': 'test-objectkey', 'bucket_id': 1, 'access_type': 'public'}
 
@@ -47,12 +47,12 @@ async def test_new_objectkey_success(mock_session):
 @pytest.mark.asyncio
 async def test_get_bucket_by_name_found(mock_session, mocker):
     """Тест получения бакета по названию"""
-    
+
     mock_bucket = Bucket(name='test-bucket')
     mock_result = mocker.Mock()
     mock_result.scalar_one_or_none.return_value = mock_bucket
     mock_session.execute.return_value = mock_result
-    
+
     with patch('delivery_s3_temporary_links.database.cruds.bucket.get_session', return_value=mock_session):
         bucket = await get_bucket_by_name('test-bucket')
         assert bucket is not None
@@ -80,23 +80,22 @@ async def test_get_objectkey_id_by_names(mock_session, mocker):
 @pytest.mark.asyncio
 async def test_new_file_success(mock_session):
     """Тест создание нового файла (успешно)"""
-    
+
     owner_id = uuid.uuid4()
     object_key = ObjectKey(id=1, name='test')
 
     mock_data = MagicMock()
-    
+
     mock_data.model_dump.return_value = {
-        'name': 'test-file', 
-        'object_key_id': 1, 
-        'object_key': 1, 
-        'owner_id': owner_id, 
+        'name': 'test-file',
+        'object_key_id': 1,
+        'owner_id': owner_id,
         'object_key': object_key
     }
-    
+
     with patch('delivery_s3_temporary_links.database.cruds.bucket.get_session', return_value=mock_session):
         file = await new_file(mock_data)
-        
+
         mock_session.add.assert_called_once()
         mock_session.commit.assert_awaited_once()
         assert file.name == 'test-file' and file.object_key_id == 1 and file.owner_id == owner_id

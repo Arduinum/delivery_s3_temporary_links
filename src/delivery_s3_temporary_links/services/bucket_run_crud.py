@@ -1,3 +1,5 @@
+# ruff: noqa: E402
+
 from typing import Any
 
 from delivery_s3_temporary_links.core.patches import apply_patches
@@ -7,7 +9,7 @@ apply_patches()
 from fastapi import status
 
 from delivery_s3_temporary_links.database.cruds.bucket import (
-    new_bucket, 
+    new_bucket,
     get_bucket_by_name,
     new_objectkey,
     new_file,
@@ -28,13 +30,13 @@ logger.name = __name__
 
 async def run_crud_new_buckets(data: dict[str, list[dict]]) -> None:
     """Запускает несколько crud по созданию бакета асинхронно"""
-    
+
     for bucket_data in data.get('buckets', []):
         bucket_name = bucket_data.get('name')
 
         if bucket_name:
             new_bucket_s3 = await create_bucket_s3(bucket_name=bucket_name)
-            
+
             if new_bucket_s3.get('status_code') in (status.HTTP_200_OK, status.HTTP_201_CREATED):
                 bucket = BucketSchima(name=bucket_name, is_active=True)
 
@@ -50,7 +52,7 @@ async def run_crud_new_objects_keys(data: dict[str, Any]) -> None:
 
     for bucket_data in data.get('buckets', []):
         obj_bucket = await get_bucket_by_name(bucket_data.get('name'))
-        
+
         if obj_bucket:
             result =  [
                 ObjectKeySchima(
@@ -62,7 +64,7 @@ async def run_crud_new_objects_keys(data: dict[str, Any]) -> None:
                 for obj in bucket_data.get('objects')
             ]
             objects += result
-            
+
     for obj in objects:
         await new_objectkey(data=obj)
 
@@ -76,11 +78,11 @@ async def run_crud_new_file(path_file: str, file_hash: str, email: str, bucket_n
     if owner_id and object_key_id:
         file_name = path_file.split('/')[-1]
         new_file_s3 = await create_file_s3(
-            bucket_name=bucket_name, 
-            key=f'{object_name}/{file_name}', 
+            bucket_name=bucket_name,
+            key=f'{object_name}/{file_name}',
             path_file=path_file
         )
-        
+
         if new_file_s3.get('status_code') in (status.HTTP_200_OK, status.HTTP_201_CREATED):
             file = FileS3Schima(
                 owner_id=owner_id,
