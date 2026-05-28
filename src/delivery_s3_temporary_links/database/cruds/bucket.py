@@ -59,6 +59,8 @@ async def new_objectkey(data: ObjectKeySchima) -> ObjectKey | None:
             text_err = f'ObjectKey с именем "{data.name}" уже существует!'
             logger.error(text_err)
 
+    return objectkey
+
 
 async def get_objectkey_id_by_names(bucket_name: str, object_name: str) -> int | None:
     """Crud для получения id ключа объекта по его названию"""
@@ -95,6 +97,8 @@ async def new_file(data: FileS3Schima) -> FileS3 | None:
             await session.rollback()
             text_err = f'Файл "{data.name}" c хешем {data.file_hash} уже существует!'
             logger.error(text_err)
+    
+    return file_s3
 
 
 async def get_file_by_name(name: str) -> FileS3 | None:
