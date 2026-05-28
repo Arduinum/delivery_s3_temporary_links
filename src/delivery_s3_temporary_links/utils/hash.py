@@ -24,10 +24,10 @@ def get_sha256_stream(path_file: str) -> str | None:
     try:
         with open(path_file, 'rb') as file:
             hasher = hashlib.sha256()
-            
+
             for chunk in iter(lambda: file.read(8192), b''):
                 hasher.update(chunk)
-            
+
             return hasher.hexdigest()
     except FileNotFoundError:
         logger.error(f'Файл {path_file} не был найден!')

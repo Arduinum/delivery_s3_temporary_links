@@ -12,7 +12,7 @@ async def get_temporary_link(bucket_name: str, key: str, expires_in: int) -> dic
     """Получает временную ссылку для GET запроса на файл"""
 
     client_s3 = get_s3_client_instance()
-    
+
     async with await client_s3.get_s3_client() as s3:
         temporary_link = await s3.generate_presigned_url(
             Params={'Bucket': bucket_name, 'Key': key},

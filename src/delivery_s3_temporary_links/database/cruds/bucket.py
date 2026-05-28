@@ -97,7 +97,7 @@ async def new_file(data: FileS3Schima) -> FileS3 | None:
             await session.rollback()
             text_err = f'Файл "{data.name}" c хешем {data.file_hash} уже существует!'
             logger.error(text_err)
-    
+
     return file_s3
 
 
