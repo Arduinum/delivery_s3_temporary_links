@@ -31,9 +31,10 @@ repos:
           - aioboto3
           - redis
           - pyjwt
-          - passlib
           - sqlalchemy
           - typer
           - PyYAML
           - alembic
           - pytest
+          - argon2-cffi
+          - pytest-mock
