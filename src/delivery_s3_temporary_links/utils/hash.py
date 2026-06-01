@@ -1,15 +1,31 @@
-from passlib.context import CryptContext
 import hashlib
+
+from argon2 import PasswordHasher
+from argon2.exceptions import VerificationError
 
 from delivery_s3_temporary_links.core.logger import logger
 
 
 logger.name = __name__
 
-pwd_context = CryptContext(
-    schemes=['argon2'],
-    deprecated='auto'
-)
+
+class PasswordContext:
+    """Контекст паролей"""
+
+    def __init__(self) -> None:
+        self._hasher = PasswordHasher()
+
+    def hash(self, password: str) -> str:
+        return self._hasher.hash(password)
+
+    def verify(self, password: str, password_hash: str) -> bool:
+        try:
+            return self._hasher.verify(password_hash, password)
+        except VerificationError:
+            return False
+
+
+pwd_context = PasswordContext()
 
 
 def hash_password(password: str) -> str:
