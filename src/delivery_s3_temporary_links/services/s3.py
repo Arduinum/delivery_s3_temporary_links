@@ -89,7 +89,7 @@ async def create_file_s3(bucket_name: str, key: str, path_file: str) -> dict[str
 
             return {
                 'status_code': status.HTTP_201_CREATED,
-                'detail': 'Key created successfully'
+                'detail': 'File created successfully'
             }
 
         except ClientError as err:
