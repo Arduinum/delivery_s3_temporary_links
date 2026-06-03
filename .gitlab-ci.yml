@@ -5,6 +5,10 @@ test-job:
   variables:
     UV_PROJECT_ENVIRONMENT: "$CI_PROJECT_DIR/.venv"
     UV_CACHE_DIR: "$CI_PROJECT_DIR/.uv-cache"
+    S3_ENDPOINT: "https://mock-s3.local"
+    ACCESS_KEY: "mock_access_key"
+    SECRET_KEY: "mock_secret_key"
+    EXPIRES_IN: "3600"
   cache:
     key:
       files:
