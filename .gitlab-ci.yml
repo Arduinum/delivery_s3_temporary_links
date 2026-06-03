@@ -43,7 +43,7 @@ test-job:
       files:
         - uv.lock
     paths:
-      - ./venv/
+      - .venv/
       - .uv-cache/
   script:
     - pip install --no-cache-dir uv
