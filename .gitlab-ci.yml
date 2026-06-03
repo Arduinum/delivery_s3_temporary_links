@@ -1,0 +1,23 @@
+test-job:
+  stage: test
+  tags:
+    - test
+  variables:
+    UV_PROJECT_ENVIRONMENT: "$CI_PROJECT_DIR/.venv"
+    UV_CACHE_DIR: "$CI_PROJECT_DIR/.uv-cache"
+  cache:
+    key:
+      files:
+        - uv.lock
+    paths:
+      - ./venv/
+      - .uv-cache/
+  script:
+    - curl -LsSf https://astral.sh | sh
+    - source $HOME/.local/bin/env
+    - uv sync --frozen
+    - uv run pytest --junitxml=report.xml
+  artifacts:
+    when: always
+    reports:
+      junit: report.xml
