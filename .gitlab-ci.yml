@@ -3,12 +3,23 @@ test-job:
   tags:
     - app-python
   variables:
+    # Системные настройки пайплайна
     UV_PROJECT_ENVIRONMENT: "$CI_PROJECT_DIR/.venv"
     UV_CACHE_DIR: "$CI_PROJECT_DIR/.uv-cache"
+
+    # Заглушки для SettingsS3
     S3_ENDPOINT: "https://mock-s3.local"
     ACCESS_KEY: "mock_access_key"
     SECRET_KEY: "mock_secret_key"
     EXPIRES_IN: "3600"
+
+    # Заглушки для SettingsApp
+    IP_APP: "127.0.0.1"
+    PORT_APP: "8000"
+    INTERFACE: "local"
+    WORKERS: "1"
+    SECRET: "mock_secret_key_for_app"
+    ALLOWED_HOSTS: "localhost,127.0.0.1"
   cache:
     key:
       files:
