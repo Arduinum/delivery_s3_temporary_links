@@ -13,8 +13,7 @@ test-job:
       - ./venv/
       - .uv-cache/
   script:
-    - apt-get update && apt-get install -y curl ca-certificates
-    - curl -LsSf https://astral.sh | sh
+    - pip install --no-cache-dir uv
     - source $HOME/.local/bin/env
     - uv sync --frozen
     - uv run pytest --junitxml=report.xml
