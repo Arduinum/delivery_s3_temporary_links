@@ -29,6 +29,15 @@ test-job:
     REDIS_USER: "mock_user"
     REDIS_PASSWD: "mock_password"
     TOKEN_TTL_SECONDS: "3600"
+
+    # Заглушки для SettingsDB (База данных)
+    TYPE_AND_DRIVER_DB: "sqlite+aiosqlite://"
+    NAME_DB: "test_db"
+    USER_DB: "mock_user"
+    PASSWORD_DB: "mock_password"
+    HOST_DB: "localhost"
+    PORT_DB: "5432"
+    ECHO_DB: "false"
   cache:
     key:
       files:
