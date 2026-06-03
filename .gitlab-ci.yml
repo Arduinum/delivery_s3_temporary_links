@@ -20,6 +20,15 @@ test-job:
     WORKERS: "1"
     SECRET: "mock_secret_key_for_app"
     ALLOWED_HOSTS: "localhost,127.0.0.1"
+
+    # Заглушки для SettingsRedis
+    IP_REDIS: "127.0.0.1"
+    PORT_REDIS: "6379"
+    DECODE_RESPONSES: "true"
+    PREFIX: "test_prefix"
+    REDIS_USER: "mock_user"
+    REDIS_PASSWD: "mock_password"
+    TOKEN_TTL_SECONDS: "3600"
   cache:
     key:
       files:
