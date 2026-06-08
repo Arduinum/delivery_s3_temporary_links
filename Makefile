@@ -1,12 +1,12 @@
 help:
 	@echo "Доступные команды:"
 	@echo ""
-	@echo "Docker:"
+	@echo "Application:"
 	@echo "  make docker-build"
-	@echo "      Собрать Docker образы"
+	@echo "      Собрать Docker образы приложения"
 	@echo ""
 	@echo "  make docker-rebuild"
-	@echo "      Пересобрать Docker образы без кеша"
+	@echo "      Пересобрать Docker образы приложения без кеша"
 	@echo ""
 	@echo "  make start-app-debug"
 	@echo "      Запустить приложение в debug режиме"
@@ -14,17 +14,36 @@ help:
 	@echo "  make start-app"
 	@echo "      Запустить приложение в фоне"
 	@echo ""
-	@echo "  make start-app-local-debug"
-	@echo "      Запустить локальные сервисы в debug режиме"
-	@echo ""
-	@echo "  make start-local-app"
-	@echo "      Запустить локальные сервисы в фоне"
-	@echo ""
 	@echo "  make stop-app"
-	@echo "      Остановить контейнеры"
+	@echo "      Остановить контейнеры приложения"
+	@echo ""
+	@echo "  make restart-app"
+	@echo "      Перезапустить контейнеры приложения"
+	@echo ""
+	@echo "  make logs-app"
+	@echo "      Просмотр логов приложения"
 	@echo ""
 	@echo "  make remove-app"
-	@echo "      Удалить контейнеры и volumes"
+	@echo "      Удалить контейнеры и volumes приложения"
+	@echo ""
+	@echo "Nginx:"
+	@echo "  make start-nginx-debug"
+	@echo "      Запустить Nginx в debug режиме"
+	@echo ""
+	@echo "  make start-nginx"
+	@echo "      Запустить Nginx в фоне"
+	@echo ""
+	@echo "  make stop-nginx"
+	@echo "      Остановить контейнер Nginx"
+	@echo ""
+	@echo "  make restart-nginx"
+	@echo "      Перезапустить контейнер Nginx"
+	@echo ""
+	@echo "  make logs-nginx"
+	@echo "      Просмотр логов Nginx"
+	@echo ""
+	@echo "  make remove-nginx"
+	@echo "      Удалить контейнер и volumes Nginx"
 	@echo ""
 	@echo "Users:"
 	@echo "  make create-admin name=<name> email=<email> passwd=<passwd>"
@@ -45,28 +64,46 @@ help:
 	@echo "      Загрузить файл в bucket"
 
 docker-build:
-	docker compose build
+	docker compose -f docker-compose.yml build
 
 docker-rebuild:
-	docker compose build --no-cache
+	docker compose -f docker-compose.yml build --no-cache
 
 start-app-debug:
-	docker compose up
+	docker compose -f docker-compose.yml up
+
+start-nginx-debug:
+	docker compose -f docker-compose-nginx.yml up
 
 start-app:
-	docker compose up -d
+	docker compose -f docker-compose.yml up -d
 
-start-app-local-debug:
-	docker compose up file_db redis links_s3_app
-
-start-local-app:
-	docker compose up -d file_db redis links_s3_app
+start-nginx:
+	docker compose -f docker-compose-nginx.yml up -d
 
 stop-app:
-	docker stop links_s3_app redis-token file_db
+	docker compose -f docker-compose.yml stop
+
+stop-nginx:
+	docker compose -f docker-compose-nginx.yml stop
 
 remove-app:
-	docker compose down -v
+	docker compose -f docker-compose.yml down -v
+
+remove-nginx:
+	docker compose -f docker-compose-nginx.yml down -v
+
+restart-app:
+	docker compose -f docker-compose.yml restart
+
+restart-nginx:
+	docker compose -f docker-compose-nginx.yml restart
+
+logs-app:
+	docker compose -f docker-compose.yml logs -f
+
+logs-nginx:
+	docker compose -f docker-compose-nginx.yml logs -f
 
 create-admin:
 	docker exec -it links_s3_app \
