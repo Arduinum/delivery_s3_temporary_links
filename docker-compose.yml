@@ -73,27 +73,10 @@ services:
     volumes:
       - ./shared:/app/shared
 
-  nginx:
-    image: nginx:latest
-    container_name: nginx
-    restart: on-failure
-    environment:
-      PORT_HTTP_NGINX: ${PORT_HTTP_NGINX}
-      PORT_HTTPS_NGINX: ${PORT_HTTPS_NGINX}
-    ports:
-      - "${PORT_HTTP_NGINX}:${PORT_HTTP_NGINX}"
-      - "${PORT_HTTPS_NGINX}:${PORT_HTTPS_NGINX}"
-    depends_on:
-      - links_s3_app
-    networks:
-      - links_s3
-    volumes:
-      - ./nginx:/etc/nginx
-      - /etc/letsencrypt:/etc/letsencrypt
-
 volumes:
   redis_data:
   file_db:
 
 networks:
   links_s3:
+    external: true
