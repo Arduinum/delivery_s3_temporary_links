@@ -1,0 +1,20 @@
+services:
+  nginx:
+    image: nginx:latest
+    container_name: nginx
+    restart: on-failure
+    environment:
+      PORT_HTTP_NGINX: ${PORT_HTTP_NGINX}
+      PORT_HTTPS_NGINX: ${PORT_HTTPS_NGINX}
+    ports:
+      - "${PORT_HTTP_NGINX}:${PORT_HTTP_NGINX}"
+      - "${PORT_HTTPS_NGINX}:${PORT_HTTPS_NGINX}"
+    networks:
+      - links_s3
+    volumes:
+      - ./nginx:/etc/nginx
+      - /etc/letsencrypt:/etc/letsencrypt
+
+networks:
+  links_s3:
+    external: true
