@@ -4,7 +4,7 @@ from sqlalchemy.orm import selectinload
 
 from delivery_s3_temporary_links.core.logger import logger
 from delivery_s3_temporary_links.database.models import Bucket, FileS3, ObjectKey
-from delivery_s3_temporary_links.database.session import get_session
+from delivery_s3_temporary_links.database.session import get_db
 from delivery_s3_temporary_links.schemas.bucket import Bucket as BucketSchima
 from delivery_s3_temporary_links.schemas.bucket import FilesS3 as FileS3Schima
 from delivery_s3_temporary_links.schemas.bucket import ObjectKey as ObjectKeySchima
@@ -17,7 +17,7 @@ async def new_bucket(data: BucketSchima) -> Bucket:
 
     bucket = Bucket(**data.model_dump())
 
-    async with get_session() as session:
+    async with get_db().session_factory() as session:
         session.add(bucket)
         try:
             await session.commit()
@@ -33,7 +33,7 @@ async def new_bucket(data: BucketSchima) -> Bucket:
 async def get_bucket_by_name(name: str) -> Bucket | None:
     """Crud для получения бакета по его имени"""
 
-    async with get_session() as session:
+    async with get_db().session_factory() as session:
         result = await session.execute(select(Bucket).where(Bucket.name == name))
         bucket = result.scalar_one_or_none()
 
@@ -49,7 +49,7 @@ async def new_objectkey(data: ObjectKeySchima) -> ObjectKey | None:
 
     objectkey = ObjectKey(**data.model_dump())
 
-    async with get_session() as session:
+    async with get_db().session_factory() as session:
         session.add(objectkey)
         try:
             await session.commit()
@@ -65,7 +65,7 @@ async def new_objectkey(data: ObjectKeySchima) -> ObjectKey | None:
 async def get_objectkey_id_by_names(bucket_name: str, object_name: str) -> int | None:
     """Crud для получения id ключа объекта по его названию"""
 
-    async with get_session() as session:
+    async with get_db().session_factory() as session:
         result = await session.execute(
             select(ObjectKey)
             .join(ObjectKey.bucket)
@@ -88,7 +88,7 @@ async def new_file(data: FileS3Schima) -> FileS3 | None:
 
     file_s3 = FileS3(**data.model_dump())
 
-    async with get_session() as session:
+    async with get_db().session_factory() as session:
         session.add(file_s3)
         try:
             await session.commit()
@@ -104,7 +104,7 @@ async def new_file(data: FileS3Schima) -> FileS3 | None:
 async def get_file_by_name(name: str) -> FileS3 | None:
     """Crud для получения файла по его имени"""
 
-    async with get_session() as session:
+    async with get_db().session_factory() as session:
         result = await session.execute(
             select(FileS3)
             .options(selectinload(FileS3.object_key))

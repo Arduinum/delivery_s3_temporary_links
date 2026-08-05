@@ -1,6 +1,5 @@
 from functools import lru_cache
-
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine, AsyncEngine
 
 from delivery_s3_temporary_links.core.settings import settings
 
@@ -24,9 +23,15 @@ class SessionDB:
 
         return self._session_factory
 
+    @property
+    def async_engine(self) -> AsyncEngine:
+        """Получает асинхронный движок"""
+
+        return self._engine
+
 
 @lru_cache(maxsize=1)
-def get_session() -> AsyncSession:
-    """Получает сессию"""
+def get_db() -> SessionDB:
+    """Получает объект SessionDB с кэшированием"""
 
-    return SessionDB().session_factory()
+    return SessionDB()
