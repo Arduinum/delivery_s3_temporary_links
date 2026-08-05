@@ -24,6 +24,7 @@ repos:
     rev: 0.0.8
     hooks:
       - id: ty-check
+        types: [python]
         additional_dependencies:
           - pydantic-settings
           - fastapi
@@ -38,3 +39,6 @@ repos:
           - pytest
           - argon2-cffi
           - pytest-mock
+          - sqladmin
+          - itsdangerous
+          - wtforms
