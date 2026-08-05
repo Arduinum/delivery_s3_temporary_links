@@ -25,6 +25,7 @@ repos:
     hooks:
       - id: ty-check
         types: [python]
+        pass_filenames: true
         additional_dependencies:
           - pydantic-settings
           - fastapi

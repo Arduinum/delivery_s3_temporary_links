@@ -6,6 +6,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from delivery_s3_temporary_links.database.models.base import Base
 from delivery_s3_temporary_links.database.models.mixins import IDMixin, TimestampMixin
 from delivery_s3_temporary_links.enum.files import AccessType
+from delivery_s3_temporary_links.database.models.users import Group
 
 
 class Bucket(IDMixin, TimestampMixin, Base):
@@ -101,6 +102,10 @@ class FileS3(IDMixin, TimestampMixin, Base):
         unique=False
     )
 
+    file_groups: Mapped[list['FileGroups']] = relationship(
+        'FileGroups',
+        back_populates='file',
+    )
 
     is_active: Mapped[bool] = mapped_column(
         Boolean,
@@ -120,4 +125,29 @@ class FileS3(IDMixin, TimestampMixin, Base):
             'name',
             name='uq_file_objectkey_name'
         ),
+    )
+
+class FileGroups(IDMixin, TimestampMixin, Base):
+    """Модель связи файла и групп"""
+
+    __tablename__ = 'file_groups'
+
+    file_id: Mapped[int] = mapped_column(
+        ForeignKey('file.id'),
+        nullable=False
+    )
+
+    group_id: Mapped[int] = mapped_column(
+        ForeignKey('group.id'),
+        nullable=False,
+    )
+
+    file: Mapped['FileS3'] = relationship(
+        "FileS3",
+        back_populates='file_groups',
+    )
+
+    group: Mapped['Group'] = relationship(
+        'Group',
+        back_populates='file_groups',
     )
