@@ -24,7 +24,7 @@ repos:
     rev: 0.0.8
     hooks:
       - id: ty-check
-        types: [python]
+        types: [python, yaml]
         pass_filenames: true
         additional_dependencies:
           - pydantic-settings
