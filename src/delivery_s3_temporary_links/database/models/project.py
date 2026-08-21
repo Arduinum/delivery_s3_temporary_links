@@ -1,10 +1,14 @@
 from sqlalchemy import Boolean, String, Text, ForeignKey, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 import uuid
+from typing import TYPE_CHECKING
+
 
 from delivery_s3_temporary_links.database.models.base import Base
 from delivery_s3_temporary_links.database.models.mixins import TimestampMixin, IDMixin
-from delivery_s3_temporary_links.database.models.users import User
+if TYPE_CHECKING:
+    from delivery_s3_temporary_links.database.models.users import User
+    from delivery_s3_temporary_links.database.models.buckets import FileProjects
 
 
 class Project(IDMixin, TimestampMixin, Base):
@@ -27,6 +31,12 @@ class Project(IDMixin, TimestampMixin, Base):
 
     user_projects: Mapped[list['UserProject']] = relationship(
         'UserProject',
+        back_populates='project',
+        lazy='selectin'
+    )
+
+    files_projects: Mapped[list['FileProjects']] = relationship(
+        'FileProjects',
         back_populates='project',
         lazy='selectin'
     )

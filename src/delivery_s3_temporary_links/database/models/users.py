@@ -1,10 +1,12 @@
 from sqlalchemy import Boolean, String, Text, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from typing import TYPE_CHECKING
 
 from delivery_s3_temporary_links.database.models.base import Base
 from delivery_s3_temporary_links.database.models.mixins import TimestampMixin, UUIDMixin, IDMixin
 from delivery_s3_temporary_links.database.models.project import UserProject
-from delivery_s3_temporary_links.database.models.buckets import FileGroups
+if TYPE_CHECKING:
+    from delivery_s3_temporary_links.database.models.buckets import FileGroups
 
 
 class User(UUIDMixin, TimestampMixin, Base):
@@ -54,7 +56,9 @@ class User(UUIDMixin, TimestampMixin, Base):
         back_populates='user'
     )
 
-    group: Mapped['Group'] = relationship(back_populates='users')
+    group: Mapped['Group'] = relationship(
+        back_populates='users'
+    )
 
 
 class Group(IDMixin, TimestampMixin, Base):
@@ -81,4 +85,6 @@ class Group(IDMixin, TimestampMixin, Base):
         back_populates='group',
     )
 
-    users: Mapped[list['User']] = relationship(back_populates='group')
+    users: Mapped[list['User']] = relationship(
+        back_populates='group'
+    )
