@@ -1,11 +1,7 @@
 import pytest
 from pytest_mock import MockFixture
 from unittest.mock import AsyncMock, patch, MagicMock
-from delivery_s3_temporary_links.database.cruds.user import (
-    get_user_by_email,
-    get_user_id_by_email,
-    new_user,
-)
+from delivery_s3_temporary_links.database.cruds.user import get_user_by_email, new_user
 from delivery_s3_temporary_links.database.models import User
 import uuid
 
@@ -47,28 +43,6 @@ async def test_get_user_by_email_not_found(
     ):
         user = await get_user_by_email("test@example.com")
         assert user is None
-
-
-@pytest.mark.asyncio
-async def test_get_user_id_by_email(
-    mock_session: AsyncMock, mocker: MockFixture
-) -> None:
-    """Тест получения id пользователя по email"""
-
-    user_id = uuid.uuid4()
-    mock_user = MagicMock()
-    mock_user.id = user_id
-
-    mock_result = mocker.Mock()
-    mock_result.scalar_one_or_none.return_value = mock_user
-    mock_session.execute.return_value = mock_result
-
-    with patch(
-        "delivery_s3_temporary_links.database.cruds.user.get_session",
-        return_value=mock_session,
-    ):
-        result_id = await get_user_id_by_email("test@example.com")
-        assert result_id == user_id
 
 
 @pytest.mark.asyncio

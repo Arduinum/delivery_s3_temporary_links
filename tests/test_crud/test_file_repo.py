@@ -7,14 +7,13 @@ from delivery_s3_temporary_links.database.cruds.bucket import (
     new_bucket,
     get_bucket_by_name,
     new_objectkey,
-    get_objectkey_id_by_names,
-    new_file,
-    get_file_by_name,
+    get_objectkey_id_by_names
 )
+from delivery_s3_temporary_links.database.cruds.file import new_file, get_file
 from delivery_s3_temporary_links.database.models import (
     Bucket,
     ObjectKey,
-    FileS3,
+    FileS3
 )
 
 
@@ -52,6 +51,7 @@ async def test_new_objectkey_success(mock_session: AsyncMock) -> None:
         return_value=mock_session,
     ):
         objectkey = await new_objectkey(mock_data)
+        assert objectkey is not None
 
         mock_session.add.assert_called_once()
         mock_session.commit.assert_awaited_once()
@@ -128,6 +128,7 @@ async def test_new_file_success(mock_session: AsyncMock) -> None:
         return_value=mock_session,
     ):
         file = await new_file(mock_data)
+        assert file is not None
 
         mock_session.add.assert_called_once()
         mock_session.commit.assert_awaited_once()
@@ -161,7 +162,7 @@ async def test_get_file_by_name(
         "delivery_s3_temporary_links.database.cruds.bucket.get_session",
         return_value=mock_session,
     ):
-        file = await get_file_by_name(name="test-name")
+        file = await get_file(folder=object_key.name, name="test-name", file_hash=None)
         assert file is not None
         assert file.name == "test-name"
         mock_session.execute.assert_awaited_once()
