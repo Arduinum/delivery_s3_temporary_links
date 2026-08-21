@@ -28,4 +28,4 @@ class FilesS3(BaseModel):
     object_key_id: int
     file_hash: str
     name: str
-    is_active: bool
+    status_file: str

@@ -32,18 +32,14 @@ async def new_user(data: UserSchima) -> User:
     return user
 
 
-async def get_user_id_by_email(email: str) -> uuid.UUID | None:
+async def get_user_id_by_email(email: str) -> User | None:
     """Crud для получения id юзера по email"""
 
     async with get_db().session_factory() as session:
         result = await session.execute(select(User).where(User.email == email))
         user = result.scalar_one_or_none()
 
-        if user:
-            return user.id
-
-        text_warn = f'Пользователь с электронным адресом "{email}" не найден!'
-        logger.warning(text_warn)
+        return user
 
 
 async def get_user_by_email(email: str) -> User | None:
@@ -51,10 +47,12 @@ async def get_user_by_email(email: str) -> User | None:
 
     async with get_db().session_factory() as session:
         result = await session.execute(select(User).where(User.email == email))
-        user = result.scalar_one_or_none()
+        return result.scalar_one_or_none()
 
-        if user:
-            return user
 
-        text_warn = f'Пользователь с электронным адресом "{email}" не найден!'
-        logger.warning(text_warn)
+async def get_user_by_id(user_id: uuid.UUID) -> User | None:
+    """Crud для получения юзера по его id"""
+
+    async with get_db().session_factory() as session:
+        result = await session.execute(select(User).where(User.id == user_id))
+        return result.scalar_one_or_none()
