@@ -22,6 +22,14 @@ class SettingsS3(ModelConfig):
     access_key: SecretStr
     secret_key: SecretStr
     expires_in: int
+    max_file_size_mb: int
+    black_list_category_content: list[str]
+
+    @property
+    def max_file_size_bytes(self) -> int:
+        """Получает максимальный размер файла в байтах"""
+
+        return self.max_file_size_mb * 1024 * 1024
 
 
 class SettingsApp(ModelConfig):
