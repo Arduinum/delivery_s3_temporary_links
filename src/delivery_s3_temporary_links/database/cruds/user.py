@@ -32,16 +32,6 @@ async def new_user(data: UserSchima) -> User:
     return user
 
 
-async def get_user_id_by_email(email: str) -> User | None:
-    """Crud для получения id юзера по email"""
-
-    async with get_db().session_factory() as session:
-        result = await session.execute(select(User).where(User.email == email))
-        user = result.scalar_one_or_none()
-
-        return user
-
-
 async def get_user_by_email(email: str) -> User | None:
     """Crud для получения юзера по email"""
 

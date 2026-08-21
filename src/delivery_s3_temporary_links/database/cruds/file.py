@@ -32,17 +32,24 @@ async def new_file(data: FileS3Schima) -> FileS3 | None:
     return file_s3
 
 
-async def get_file(folder: str, name: str, file_hash: str) -> FileS3 | None:
+async def get_file(folder: str, name: str, file_hash: str | None) -> FileS3 | None:
     """Crud для получения файла"""
 
     async with get_db().session_factory() as session:
+        conditions = [
+            FileS3.name == name,
+            ObjectKey.name == folder,
+        ]
+
+        if file_hash is not None:
+            conditions.append(FileS3.file_hash == file_hash)
+
         result = await session.execute(
             select(FileS3)
             .join(ObjectKey)
             .options(selectinload(FileS3.object_key))
-            .where(FileS3.name == name, ObjectKey.name == folder, FileS3.file_hash == file_hash)
+            .where(*conditions)
         )
-
         return result.scalar_one_or_none()
 
 

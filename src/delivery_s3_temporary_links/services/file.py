@@ -34,7 +34,7 @@ async def check_file_private_access(file: FileS3, user: User) -> None:
         )
 
 
-async def get_file_or_404(folder: str, name: str, file_hash: str) -> FileS3:
+async def get_file_or_404(folder: str, name: str, file_hash: str | None=None) -> FileS3:
     """Вернёт модель с данными файла или 404"""
 
     file = await get_file(folder=folder, name=name, file_hash=file_hash)
