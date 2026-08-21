@@ -3,6 +3,7 @@
 from typing import Any
 
 from delivery_s3_temporary_links.core.patches import apply_patches
+from delivery_s3_temporary_links.enum.files import StatusFile
 
 apply_patches()
 
@@ -12,11 +13,11 @@ from delivery_s3_temporary_links.database.cruds.bucket import (
     new_bucket,
     get_bucket_by_name,
     new_objectkey,
-    new_file,
     get_objectkey_id_by_names
 )
+from delivery_s3_temporary_links.database.cruds.file import new_file
 from delivery_s3_temporary_links.services.s3 import create_bucket_s3, create_file_s3
-from delivery_s3_temporary_links.database.cruds.user import get_user_id_by_email
+from delivery_s3_temporary_links.database.cruds.user import get_user_by_email
 from delivery_s3_temporary_links.schemas.bucket import (
     Bucket as BucketSchima,
     ObjectKey as ObjectKeySchima,
@@ -72,26 +73,27 @@ async def run_crud_new_objects_keys(data: dict[str, Any]) -> None:
 async def run_crud_new_file(path_file: str, file_hash: str, email: str, bucket_name: str, object_name: str) -> None:
     """Запускает crud операцию для создания файла"""
 
-    owner_id = await get_user_id_by_email(email=email)
+    owner = await get_user_by_email(email=email)
     object_key_id = await get_objectkey_id_by_names(bucket_name, object_name=object_name)
 
-    if owner_id and object_key_id:
-        file_name = path_file.split('/')[-1]
-        new_file_s3 = await create_file_s3(
-            bucket_name=bucket_name,
-            key=f'{object_name}/{file_name}',
-            path_file=path_file
-        )
-
-        if new_file_s3.get('status_code') in (status.HTTP_200_OK, status.HTTP_201_CREATED):
-            file = FileS3Schima(
-                owner_id=owner_id,
-                object_key_id=object_key_id,
-                file_hash=file_hash,
-                name=file_name,
-                is_active=True
+    if owner:
+        if owner.id and object_key_id:
+            file_name = path_file.split('/')[-1]
+            new_file_s3 = await create_file_s3(
+                bucket_name=bucket_name,
+                key=f'{object_name}/{file_name}',
+                path_file=path_file
             )
 
-            await new_file(data=file)
-        else:
-            logger.error(new_file_s3.get('detail'))
+            if new_file_s3.get('status_code') in (status.HTTP_200_OK, status.HTTP_201_CREATED):
+                file = FileS3Schima(
+                    owner_id=owner.id,
+                    object_key_id=object_key_id,
+                    file_hash=file_hash,
+                    name=file_name,
+                    status_file=StatusFile.ACTIVE
+                )
+
+                await new_file(data=file)
+            else:
+                logger.error(new_file_s3.get('detail'))

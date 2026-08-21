@@ -35,7 +35,7 @@ def hash_password(password: str) -> str:
 
 
 def get_sha256_stream(path_file: str) -> str | None:
-    """Вернёт хеш для файла (первые 8192 байт)"""
+    """Вернёт хеш файла (первые 8192 байт)"""
 
     try:
         with open(path_file, 'rb') as file:
