@@ -20,26 +20,11 @@ repos:
       - id: ruff-check
         args: [ "--fix", "--line-length=120" ]
 
-  - repo: https://foundry.fsky.io/vel/ty-pre-commit
-    rev: 0.0.8
+  - repo: local
     hooks:
       - id: ty-check
+        name: ty check
         types: [python]
+        entry: .venv/bin/ty check
+        language: system
         pass_filenames: true
-        additional_dependencies:
-          - pydantic-settings
-          - fastapi
-          - granian
-          - aioboto3
-          - redis
-          - pyjwt
-          - sqlalchemy
-          - typer
-          - PyYAML
-          - alembic
-          - pytest
-          - argon2-cffi
-          - pytest-mock
-          - sqladmin
-          - itsdangerous
-          - wtforms

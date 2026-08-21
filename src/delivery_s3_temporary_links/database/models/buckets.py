@@ -2,11 +2,14 @@ import uuid
 
 from sqlalchemy import UUID, Boolean, Enum, ForeignKey, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from typing import TYPE_CHECKING
 
 from delivery_s3_temporary_links.database.models.base import Base
 from delivery_s3_temporary_links.database.models.mixins import IDMixin, TimestampMixin
-from delivery_s3_temporary_links.enum.files import AccessType
+from delivery_s3_temporary_links.enum.files import AccessType, StatusFile
 from delivery_s3_temporary_links.database.models.users import Group
+if TYPE_CHECKING:
+    from delivery_s3_temporary_links.database.models.project import Project
 
 
 class Bucket(IDMixin, TimestampMixin, Base):
@@ -59,7 +62,7 @@ class ObjectKey(IDMixin, TimestampMixin, Base):
     )
 
     bucket: Mapped['Bucket'] = relationship(
-        back_populates="object_keys"
+        back_populates='object_keys'
     )
 
     files: Mapped[list['FileS3']] = relationship(
@@ -81,6 +84,9 @@ class FileS3(IDMixin, TimestampMixin, Base):
 
     __tablename__ = 'file'
 
+    def __str__(self) -> str:
+        return self.name
+
     owner_id: Mapped[uuid.UUID] = mapped_column(
         UUID,
         ForeignKey('user.id'),
@@ -93,7 +99,7 @@ class FileS3(IDMixin, TimestampMixin, Base):
     )
 
     object_key: Mapped['ObjectKey'] = relationship(
-        back_populates="files"
+        back_populates='files'
     )
 
     name: Mapped[str] = mapped_column(
@@ -104,13 +110,18 @@ class FileS3(IDMixin, TimestampMixin, Base):
 
     file_groups: Mapped[list['FileGroups']] = relationship(
         'FileGroups',
-        back_populates='file',
+        back_populates='file'
     )
 
-    is_active: Mapped[bool] = mapped_column(
-        Boolean,
+    file_projects: Mapped[list['FileProjects']] = relationship(
+        'FileProjects',
+        back_populates='file'
+    )
+
+    status_file: Mapped[StatusFile] = mapped_column(
+        Enum(StatusFile),
         nullable=False,
-        default=True
+        default=StatusFile.ACTIVE
     )
 
     file_hash: Mapped[str] = mapped_column(
@@ -126,6 +137,7 @@ class FileS3(IDMixin, TimestampMixin, Base):
             name='uq_file_objectkey_name'
         ),
     )
+
 
 class FileGroups(IDMixin, TimestampMixin, Base):
     """Модель связи файла и групп"""
@@ -143,11 +155,35 @@ class FileGroups(IDMixin, TimestampMixin, Base):
     )
 
     file: Mapped['FileS3'] = relationship(
-        "FileS3",
+        'FileS3',
         back_populates='file_groups',
     )
 
     group: Mapped['Group'] = relationship(
         'Group',
         back_populates='file_groups',
+    )
+
+
+class FileProjects(Base):
+    __tablename__ = 'file_project'
+
+    file_id: Mapped[int] = mapped_column(
+        ForeignKey('file.id'),
+        primary_key=True,
+    )
+
+    project_id: Mapped[int] = mapped_column(
+        ForeignKey('project.id'),
+        primary_key=True,
+    )
+
+    file: Mapped['FileS3'] = relationship(
+        'FileS3',
+        back_populates='file_projects',
+    )
+
+    project: Mapped['Project'] = relationship(
+        'Project',
+        back_populates='files_projects',
     )

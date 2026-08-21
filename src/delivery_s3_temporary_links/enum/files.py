@@ -6,3 +6,12 @@ class AccessType(StrEnum):
 
     PUBLIC = 'public'
     PRIVATE = 'private'
+
+
+class StatusFile(StrEnum):
+    """Статусы файла"""
+
+    PENDING = 'pending'
+    ACTIVE = 'active'
+    FAILED = 'failed'
+    DELETED = 'deleted'
