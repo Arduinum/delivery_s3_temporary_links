@@ -1,8 +1,14 @@
 from pydantic import Field, HttpUrl, SecretStr
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import (
+    BaseSettings,
+    PydanticBaseSettingsSource,
+    SettingsConfigDict,
+    YamlConfigSettingsSource,
+)
 from sqlalchemy.engine import URL
 
 from delivery_s3_temporary_links.core.paths import get_file_path
+from delivery_s3_temporary_links.schemas.lifecycle import BucketLifecycle
 
 
 class ModelConfig(BaseSettings):
@@ -98,6 +104,35 @@ class SettingsDb(ModelConfig):
         ).render_as_string(hide_password=False)
 
 
+class ModelLifecycleConfig(BaseSettings):
+    """Модель конфигурации жизненного цикла."""
+
+    model_config = SettingsConfigDict(
+        yaml_file=get_file_path(file_name='lifecycle_conf.yml'),
+        yaml_file_encoding='utf-8',
+        extra='ignore',
+    )
+
+    @classmethod
+    def settings_customise_sources(
+        cls,
+        settings_cls: type[BaseSettings],
+        init_settings: PydanticBaseSettingsSource,
+        env_settings: PydanticBaseSettingsSource,
+        dotenv_settings: PydanticBaseSettingsSource,
+        file_secret_settings: PydanticBaseSettingsSource,
+    ) -> tuple[PydanticBaseSettingsSource, ...]:
+        return (
+            YamlConfigSettingsSource(settings_cls),
+        )
+
+
+class LifecycleConfig(ModelLifecycleConfig):
+    """Класс для данных жизненного цикла файлов"""
+
+    buckets: list[BucketLifecycle]
+
+
 class Settings(ModelConfig):
     """Класс для данных конфига"""
 
@@ -108,3 +143,4 @@ class Settings(ModelConfig):
 
 
 settings = Settings()
+lifecycle_config = LifecycleConfig()
