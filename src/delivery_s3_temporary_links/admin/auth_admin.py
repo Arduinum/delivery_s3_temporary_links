@@ -2,7 +2,7 @@ from sqladmin.authentication import AuthenticationBackend
 from fastapi import HTTPException
 
 from delivery_s3_temporary_links.auth.redis_bearer import create_access_token, verify_access_token
-from delivery_s3_temporary_links.auth.servises import authenticate_admin
+from delivery_s3_temporary_links.auth.services import authenticate_admin
 
 
 class AdminAuth(AuthenticationBackend):

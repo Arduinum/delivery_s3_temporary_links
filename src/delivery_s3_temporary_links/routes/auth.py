@@ -2,7 +2,7 @@ from fastapi import APIRouter
 
 from delivery_s3_temporary_links.core.logger import logger
 from delivery_s3_temporary_links.auth.redis_bearer import create_access_token, set_access_token
-from delivery_s3_temporary_links.auth.servises import authenticate_user
+from delivery_s3_temporary_links.auth.services import authenticate_user
 
 
 logger.name = __name__
