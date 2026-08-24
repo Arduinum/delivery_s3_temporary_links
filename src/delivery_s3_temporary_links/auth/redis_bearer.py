@@ -1,5 +1,4 @@
-from fastapi import Depends, HTTPException, status
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi import HTTPException, status
 from datetime import datetime, timedelta, timezone
 import jwt
 from redis.exceptions import RedisError
@@ -11,24 +10,6 @@ from delivery_s3_temporary_links.database.models.users import User
 
 
 logger.name = __name__
-
-bearer = HTTPBearer(auto_error=False)
-
-
-async def require_redis_token(creds: HTTPAuthorizationCredentials | None = Depends(bearer)) -> str:
-    """Проверит есть ли токен в редис и если есть вернёт его"""
-
-    if creds is None:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Missing token')
-
-    token = creds.credentials
-    redis_obj = get_redis_client_instance()
-    user_id = await redis_obj.redis_client.get(f'{settings.settings_redis.prefix}:token:{token}')
-
-    if not user_id:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Invalid token')
-
-    return user_id
 
 
 def create_access_token(email: str) -> str:
@@ -59,6 +40,7 @@ async def set_access_token(user: User, token:str) -> None:
         text_err = f'Ошибка Redis: "{repr(err)}"'
         logger.error(text_err)
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail='Error Server')
+
 
 def verify_access_token(token: str) -> str:
     """Проверяет токен и возвращает email пользователя"""

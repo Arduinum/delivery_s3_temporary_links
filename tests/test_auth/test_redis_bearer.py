@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 from fastapi import HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials
 
-from delivery_s3_temporary_links.auth.redis_bearer import require_redis_token
+from delivery_s3_temporary_links.dependency.redis import require_redis_token
 
 
 @pytest.mark.asyncio

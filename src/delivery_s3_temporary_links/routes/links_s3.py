@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, status, HTTPException
 from uuid import UUID
 
-from delivery_s3_temporary_links.auth.redis_bearer import require_redis_token
+from delivery_s3_temporary_links.dependency.redis import require_redis_token
 from delivery_s3_temporary_links.core.settings import settings
 from delivery_s3_temporary_links.database.cruds.file import get_file, new_file, update_file_status
 from delivery_s3_temporary_links.database.cruds.user import get_user_by_id
