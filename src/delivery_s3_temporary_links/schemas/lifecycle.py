@@ -1,19 +1,25 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, ConfigDict
 
 
-class LifecycleFilter(BaseModel):
-    prefix: str
+class ConfiDictBase():
+    """Базовый коласс для имён"""
+
+    model_config = ConfigDict(populate_by_name=True)
 
 
-class LifecycleExpiration(BaseModel):
-    days: int
+class LifecycleFilter(BaseModel, ConfiDictBase):
+    prefix: str = Field(alias='Prefix')
 
 
-class LifecycleRule(BaseModel):
-    id: str
-    status: str
-    filter: LifecycleFilter
-    expiration: LifecycleExpiration
+class LifecycleExpiration(BaseModel, ConfiDictBase):
+    days: int = Field(alias='Days')
+
+
+class LifecycleRule(BaseModel, ConfiDictBase):
+    id: str = Field(alias='ID')
+    status: str = Field(alias='Status')
+    filter: LifecycleFilter = Field(alias='Filter')
+    expiration: LifecycleExpiration = Field(alias='Expiration')
 
 
 class BucketLifecycle(BaseModel):
