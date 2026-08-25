@@ -1,5 +1,6 @@
 from typer import Option, Typer
 from asyncio import run
+from fastapi import status
 
 from delivery_s3_temporary_links.utils.read_yml import read_config
 from delivery_s3_temporary_links.utils.hash import get_sha256_stream
@@ -8,7 +9,10 @@ from delivery_s3_temporary_links.services.bucket_run_crud import (
     run_crud_new_objects_keys,
     run_crud_new_file
 )
+from delivery_s3_temporary_links.services.s3 import update_lifecycle_s3
 from delivery_s3_temporary_links.core.logger import logger
+from delivery_s3_temporary_links.core.settings import lifecycle_config
+
 
 app_command = Typer()
 logger.name = __name__
@@ -53,3 +57,21 @@ def create_file(path_file: str = Option(...), email: str = Option(...), bucket_n
             path_file=path_file,
             file_hash=file_hash
         ))
+
+
+@app_command.command()
+def update_lifecycle(bucket_name: str = Option(...)) -> None:
+    """Команда обновления жизненного цикла для файлов из бакета и папки."""
+
+    lifecycle_data = next((bucket for bucket in lifecycle_config.buckets if bucket.name == bucket_name and bucket.rules), None)
+
+    if lifecycle_data is None:
+        logger.warning('Настройки жизненного цикла не найдены!')
+        return
+
+    lifecycle = run(update_lifecycle_s3(bucket_name=lifecycle_data.name, rules=lifecycle_data.rules))
+
+    if lifecycle.get('status_code') == status.HTTP_200_OK:
+        logger.info('Жизненный цикл для файлов из бакета успешно обновлён')
+    else:
+        logger.error('Не удалось обновить жизненный цикл для файлов из бакета')
