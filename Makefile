@@ -59,6 +59,9 @@ help:
 	@echo "  make create-objectskeys path-seed=<path>"
 	@echo "      Создать object keys из seed YAML файла"
 	@echo ""
+	@echo "  make update-lifecycle bucket-name=<name>"
+	@echo "      Обновить lifecycle для папки из бакета"
+	@echo ""
 	@echo "Files:"
 	@echo "  make create-file path-file=<path> email=<email> bucket-name=<name> obj-name=<name>"
 	@echo "      Загрузить файл в bucket"
@@ -136,3 +139,8 @@ create-file:
 		--email $(email) \
 		--bucket-name $(bucket-name) \
 		--obj-name $(obj-name)
+
+update-lifecycle:
+	docker exec -it links_s3_app \
+		uv run bucket update-lifecycle \
+		--bucket-name $(bucket-name)
