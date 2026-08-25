@@ -1,3 +1,4 @@
+from delivery_s3_temporary_links.schemas.lifecycle import LifecycleRule
 from fastapi import status
 from botocore.exceptions import ClientError
 
@@ -81,4 +82,23 @@ async def create_file_s3(bucket_name: str, key: str, path_file: str) -> dict[str
         return {
             'status_code': status.HTTP_201_CREATED,
             'detail': 'File created successfully',
+        }
+
+
+async def update_lifecycle_s3(bucket_name: str, rules: list[LifecycleRule]) -> dict[str, int | str]:
+    """Добавляет жизненный цикл для файла из бакета в s3"""
+
+    client_s3 = get_s3_client_instance()
+
+    async with await client_s3.get_s3_client() as s3:
+        await s3.put_bucket_lifecycle_configuration(
+            Bucket=bucket_name,
+            LifecycleConfiguration={
+                'Rules': [rule.model_dump(by_alias=True) for rule in rules]
+            }
+        )
+
+        return {
+            'status_code': status.HTTP_200_OK,
+            'detail': 'Lifecycle updated',
         }
