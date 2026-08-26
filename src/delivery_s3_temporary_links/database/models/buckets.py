@@ -165,7 +165,7 @@ class FileGroups(IDMixin, TimestampMixin, Base):
     )
 
 
-class FileProjects(Base):
+class FileProjects(IDMixin, TimestampMixin, Base):
     __tablename__ = 'file_project'
 
     file_id: Mapped[int] = mapped_column(
