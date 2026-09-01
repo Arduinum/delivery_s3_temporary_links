@@ -170,12 +170,12 @@ class FileProjects(IDMixin, TimestampMixin, Base):
 
     file_id: Mapped[int] = mapped_column(
         ForeignKey('file.id'),
-        primary_key=True,
+        nullable=False
     )
 
     project_id: Mapped[int] = mapped_column(
         ForeignKey('project.id'),
-        primary_key=True,
+        nullable=False
     )
 
     file: Mapped['FileS3'] = relationship(
