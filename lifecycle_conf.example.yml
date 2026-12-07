@@ -1,0 +1,9 @@
+buckets:
+  - name: name1
+    rules:
+      - id: id_name
+        status: Enabled
+        filter:
+          prefix: name1/
+        expiration:
+          days: 0  # number of days

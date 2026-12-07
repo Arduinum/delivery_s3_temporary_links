@@ -1,0 +1,14 @@
+buckets:
+  - name: name1
+    objects:
+      - name: name1
+        status: private
+      - name: name2
+        status: public
+
+  - name: name2
+    objects:
+      - name: name1
+        status: private
+      - name: name2
+        status: public
